@@ -1,0 +1,53 @@
+{
+  "name": "webtiles",
+  "version": "0.3.0",
+  "description": "Modern Tile Storage Format",
+  "license": "MIT",
+  "homepage": "https://github.com/eak1mov/webtiles-js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eak1mov/webtiles-js.git"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "browser": "./dist/webtiles.min.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run clean && npm run build:cjs && npm run build:esm && npm run build:browser_min && npm run build:types",
+    "build:browser": "esbuild src/index.ts --bundle --platform=browser --format=iife --global-name=webtiles --outfile=dist/webtiles.js",
+    "build:browser_min": "esbuild src/index.ts --bundle --platform=browser --format=iife --global-name=webtiles --minify --outfile=dist/webtiles.min.js",
+    "build:cjs": "esbuild src/index.ts --bundle --platform=node --format=cjs --external:flatbuffers --outfile=dist/index.cjs",
+    "build:esm": "esbuild src/index.ts --bundle --platform=node --format=esm --external:flatbuffers --outfile=dist/index.mjs",
+    "build:types": "tsc --project tsconfig.json",
+    "build_examples": "npm run build:browser && cp dist/webtiles.js examples/webtiles.js",
+    "build_examples_min": "npm run build:browser_min && cp dist/webtiles.min.js examples/webtiles.min.js",
+    "build_testdata": "bazel build //testdata",
+    "clean": "rm -rf dist && rm -f examples/*.js",
+    "lint": "eslint src/ --ignore-pattern src/fbs/",
+    "prepublishOnly": "npm run build",
+    "test": "jest --preset ts-jest",
+    "test_coverage": "jest --preset ts-jest --coverage"
+  },
+  "dependencies": {
+    "flatbuffers": "^25.2.10"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.37.0",
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.2",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.5",
+    "typescript-eslint": "^8.46.0"
+  }
+}
