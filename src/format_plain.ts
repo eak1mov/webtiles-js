@@ -51,7 +51,7 @@ export async function queryPlainFormat(
   const indexData: ArrayBuffer = await indexAccess(blockLocation.offset, blockLocation.size);
 
   const tileLocationData = new DataView(indexData, innerLocation.offset, innerLocation.size);
-  const tileLocation: ic.Location = ic.unpackLocation(tileLocationData);
+  const tileLocation: ic.Location = ic.unpackLocationBytes(tileLocationData);
 
   return tileLocation;
 }

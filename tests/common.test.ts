@@ -20,7 +20,7 @@ test("blockLevelIdx", () => {
 });
 
 test("unpackLocation", () => {
-  const location = ic.unpackLocation(
+  const location = ic.unpackLocationBytes(
     new DataView(Uint8Array.from([1, 0, 0, 0, 0, 1, 0, 0]).buffer),
   );
   expect(location.offset).toBe(1);

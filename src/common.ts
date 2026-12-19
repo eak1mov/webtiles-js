@@ -48,12 +48,15 @@ export interface Location {
 
 export const PACKED_LOCATION_SIZE = 8;
 
-export function unpackLocation(data: DataView): Location {
-  const packedLocation = data.getBigUint64(0, true);
+export function unpackLocation(packedLocation: bigint): Location {
   return {
     offset: Number(packedLocation & ((1n << 40n) - 1n)),
     size: Number(packedLocation >> 40n),
   };
+}
+
+export function unpackLocationBytes(data: DataView): Location {
+  return unpackLocation(data.getBigUint64(0, true));
 }
 
 export type FileAccessFunc = (offset: number, size: number) => Promise<ArrayBuffer>;

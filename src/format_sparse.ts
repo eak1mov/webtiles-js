@@ -47,7 +47,7 @@ function changeRoot(tile: ic.TileId, root: ic.TileId, newRoot: ic.TileId): ic.Ti
 }
 
 function unpackLocationFbs(location: fbs.Location): ic.Location {
-  return ic.unpackLocation(new DataView(location.bb!.bytes().buffer, location.bb_pos));
+  return ic.unpackLocationBytes(new DataView(location.bb!.bytes().buffer, location.bb_pos));
 }
 
 function binarySearch(n: number, cmp: (i: number) => number): number | null {
@@ -90,7 +90,7 @@ function resolveLink(block: fbs.SparseBlock, tileId: ic.TileId): ic.TileId {
   return ic.decodeTileId(findLink(block, tileId)!.linkCode(), tileId.z);
 }
 
-function querySparseLocations(block: fbs.SparseBlock, tileId: ic.TileId): fbs.Location {
+function querySparseLocations(block: fbs.SparseBlock, tileId: ic.TileId): ic.Location {
   while (findTile(block, tileId) === null) {
     let pTileId = tileId;
     while (findTile(block, pTileId) === null && findLink(block, pTileId) === null) {
@@ -100,17 +100,17 @@ function querySparseLocations(block: fbs.SparseBlock, tileId: ic.TileId): fbs.Lo
       tileId = changeRoot(tileId, pTileId, resolveLink(block, pTileId));
     }
   }
-  return findTile(block, tileId)!.location()!;
+  return unpackLocationFbs(findTile(block, tileId)!.location()!);
 }
 
-function queryDenseLocations(block: fbs.SparseBlock, tileId: ic.TileId): fbs.Location {
+function queryDenseLocations(block: fbs.SparseBlock, tileId: ic.TileId): ic.Location {
   const locations = block.denseLocations(tileId.z)!;
   const tileCode = ic.encodeTileId(tileId);
 
-  return locations.locations(tileCode)!;
+  return ic.unpackLocation(locations.locations(tileCode)!);
 }
 
-function queryBlock(block: fbs.SparseBlock, tileId: ic.TileId): fbs.Location {
+function queryBlock(block: fbs.SparseBlock, tileId: ic.TileId): ic.Location {
   switch (block.blockType()) {
     case fbs.BlockType.Dense:
       return queryDenseLocations(block, tileId);
@@ -146,7 +146,7 @@ export function querySparseBlock(
   const blockBuffer = new flatbuffers.ByteBuffer(new Uint8Array(blockData));
   const block = fbs.SparseBlock.getRootAsSparseBlock(blockBuffer);
 
-  return unpackLocationFbs(queryBlock(block, innerTileId));
+  return queryBlock(block, innerTileId);
 }
 
 export async function querySparseFormat(

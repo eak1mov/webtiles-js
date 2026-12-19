@@ -4,9 +4,6 @@
 
 import * as flatbuffers from 'flatbuffers';
 
-import { Location } from '../../webtiles/fbs/location';
-
-
 export class DenseLocations {
   bb: flatbuffers.ByteBuffer|null = null;
   bb_pos = 0;
@@ -25,9 +22,9 @@ static getSizePrefixedRootAsDenseLocations(bb:flatbuffers.ByteBuffer, obj?:Dense
   return (obj || new DenseLocations()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
 }
 
-locations(index: number, obj?:Location):Location|null {
+locations(index: number):bigint|null {
   const offset = this.bb!.__offset(this.bb_pos, 4);
-  return offset ? (obj || new Location()).__init(this.bb!.__vector(this.bb_pos + offset) + index * 8, this.bb!) : null;
+  return offset ? this.bb!.readUint64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
 }
 
 locationsLength():number {
@@ -43,8 +40,16 @@ static addLocations(builder:flatbuffers.Builder, locationsOffset:flatbuffers.Off
   builder.addFieldOffset(0, locationsOffset, 0);
 }
 
+static createLocationsVector(builder:flatbuffers.Builder, data:bigint[]):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt64(data[i]!);
+  }
+  return builder.endVector();
+}
+
 static startLocationsVector(builder:flatbuffers.Builder, numElems:number) {
-  builder.startVector(8, numElems, 4);
+  builder.startVector(8, numElems, 8);
 }
 
 static endDenseLocations(builder:flatbuffers.Builder):flatbuffers.Offset {

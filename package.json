@@ -1,6 +1,6 @@
 {
   "name": "webtiles",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Modern Tile Storage Format",
   "license": "MIT",
   "homepage": "https://github.com/eak1mov/webtiles-js",

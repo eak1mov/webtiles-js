@@ -21,7 +21,7 @@ export class Reader {
     if (fileHeader.signature() !== BigInt(fbs.HeaderSignature.Value)) {
       throw new ic.InvalidFileFormatError();
     }
-    if (fileHeader.version() !== BigInt(fbs.HeaderVersion.V02)) {
+    if (fileHeader.version() !== BigInt(fbs.HeaderVersion.V04)) {
       throw new ic.InvalidVersionError();
     }
 
